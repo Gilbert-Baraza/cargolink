@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+
 android {
     namespace = "com.example.cargolink"
     compileSdk = 35

@@ -1,51 +1,43 @@
-# CargoLink Development Guide - Phase 1
+# CargoLink Development & Setup Guide
 
-## 1. Firebase Setup
+## 1. Prerequisites
+- Android Studio Ladybug (2024.2.1) or newer.
+- JDK 17 / Kotlin 2.1.0.
+- Android SDK 35 (minSdk 26+).
+- A Firebase project configured at [Firebase Console](https://console.firebase.google.com/).
+
+---
+
+## 2. Firebase Project Configuration
 1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/).
 2. Enable **Email/Password** under Authentication providers.
-3. Register an Android app with package name `com.example.cargolink`.
-4. Download `google-services.json` and place it in `app/google-services.json`.
-5. For Django backend verification, generate a Firebase Admin SDK Service Account JSON key from project settings, save it as `backend/config/firebase-service-account.json`, and reference it in `.env`.
+3. Enable **Cloud Firestore Database** in your preferred region.
+4. Register an Android app with package name `com.example.cargolink`.
+5. Download `google-services.json` and place it in `app/google-services.json`.
 
 ---
 
-## 2. Django Backend Setup
-1. Navigate to the `backend/` directory:
-   ```bash
-   cd backend
-   ```
-2. Create and activate a Python virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements/base.txt
-   ```
-4. Configure environment variables:
-   - Copy `.env.example` to `.env` and fill in your PostgreSQL credentials and Firebase service account path.
-5. Run migrations:
-   ```bash
-   python manage.py makemigrations
-   python manage.py migrate
-   ```
-6. Run automated tests:
-   ```bash
-   python manage.py test
-   ```
-7. Start the development server:
-   ```bash
-   python manage.py runserver 0.0.0.0:8000
-   ```
-
----
-
-## 3. Android App Setup
-1. Open the project root in Android Studio.
+## 3. Building and Running the Android App
+1. Open the project root folder in Android Studio.
 2. Ensure `app/google-services.json` is present.
-3. Configure the API Base URL in `AppConstants.kt`:
-   - For Android Emulator: `http://10.0.2.2:8000/`
-   - For physical device: `http://<your-machine-ip>:8000/`
-4. Sync project with Gradle files.
-5. Build and run the app on an emulator or device (API 26+).
+3. Sync project with Gradle files.
+4. Run automated unit tests:
+   ```bash
+   ./gradlew :app:testDebugUnitTest
+   ```
+5. Build the debug APK:
+   ```bash
+   ./gradlew :app:assembleDebug
+   ```
+6. Deploy and run the app on an Android emulator or connected device (API 26+).
+
+---
+
+## 4. Deploying Firestore Security Rules
+To deploy the local Firestore security rules to your live Firebase project:
+1. Install Firebase CLI (`npm install -g firebase-tools`).
+2. Log in to Firebase: `firebase login`.
+3. Deploy security rules:
+   ```bash
+   firebase deploy --only firestore:rules
+   ```

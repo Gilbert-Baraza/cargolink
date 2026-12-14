@@ -1,53 +1,51 @@
-# CargoLink Architecture - Phase 1
+# CargoLink Architecture Guide
 
 ## Overview
-CargoLink is a two-sided freight marketplace connecting truck operators and cargo owners across Kenya and East Africa. Phase 1 establishes the secure authentication and user profile management foundation.
+CargoLink is a two-sided freight marketplace connecting truck operators and cargo owners across Kenya and East Africa. The application is built natively for Android using Kotlin and Jetpack Compose Material 3, backed by Firebase cloud services (Firebase Authentication, Cloud Firestore, and Firebase Cloud Messaging).
 
-## Authentication & Authorization Flow
+## System Architecture Diagram
 
 ```
 ┌───────────────────────────────────────────────┐
 │              CargoLink Android                │
-│          Kotlin + Jetpack Compose             │
+│       Kotlin + Jetpack Compose Material 3     │
+│   MVVM + Coroutines + Flow + StateFlow        │
 └───────────────────────┬───────────────────────┘
                         │
-                        │ Firebase Authentication
+                        │ Firebase Android SDK
                         ▼
-              ┌───────────────────┐
-              │ Firebase Auth     │
-              │                   │
-              │ Register / Login  │
-              └─────────┬─────────┘
-                        │
-                        │ Firebase ID Token
-                        ▼
-              ┌───────────────────┐
-              │ Django REST API   │
-              │                   │
-              │ Verify token (SDK)│
-              │ User / profile    │
-              └─────────┬─────────┘
-                        │
-                        ▼
-              ┌───────────────────┐
-              │    PostgreSQL     │
-              │                   │
-              │ CargoLink Users   │
-              └───────────────────┘
+┌───────────────────────────────────────────────┐
+│             Firebase Cloud Services           │
+├───────────────────────────────────────────────┤
+│ 1. Firebase Authentication                    │
+│    - Identity, Sign-Up, Login, Session Tokens │
+├───────────────────────────────────────────────┤
+│ 2. Cloud Firestore Database                   │
+│    - Real-Time NoSQL Document Database        │
+│    - Collections: users, trucks, cargo,       │
+│      transportRequests, conversations,        │
+│      notifications                            │
+├───────────────────────────────────────────────┤
+│ 3. Firebase Cloud Messaging (FCM)             │
+│    - Push Notifications & Token Registration  │
+├───────────────────────────────────────────────┤
+│ 4. Firestore Security Rules (firestore.rules) │
+│    - Database-Level Authorization & Access    │
+└───────────────────────────────────────────────┘
 ```
 
-### Separation of Concerns
-1. **Firebase Authentication:** Answers **"Who is this user?"** Handles registration, login, password management, and issues cryptographically signed Firebase ID tokens. Passwords are never stored in Django/PostgreSQL.
-2. **Django REST Framework:** Answers **"What can this user do in CargoLink?"** Verifies Firebase ID tokens using the Firebase Admin SDK and manages marketplace profile data (`CargoLinkUser`), business rules, and authorization.
-3. **PostgreSQL:** The authoritative database storing CargoLink user profiles and participation types (`TRUCK_OPERATOR`, `CARGO_OWNER`, `BOTH`).
+## Core Architecture Layers
 
-## Android Architecture (MVVM + Clean Architecture)
-- **Presentation:** Jetpack Compose UI screens (`WelcomeScreen`, `LoginScreen`, `RegistrationScreen`, `ProfileScreen`), ViewModels (`AuthViewModel`, `ProfileViewModel`), and Navigation Compose.
-- **Domain:** Business models and use cases.
-- **Data:** Retrofit API services, OkHttp `AuthInterceptor` (attaching Firebase ID tokens), and repository implementations.
-- **Core:** Common resource/result wrappers and network helpers (`safeApiCall`).
+### 1. Presentation Layer (`presentation/`)
+- **Jetpack Compose Material 3 UI:** Declarative UI screens (`HomeScreen`, `ExploreScreen`, `ActivityScreen`, `TruckDetailScreen`, `CargoDetailScreen`, `BookingDetailScreen`, `ChatScreen`, `NotificationsScreen`, `ProfileScreen`, etc.).
+- **ViewModels:** Exposes reactive UI states via `StateFlow` and processes user interactions asynchronously via Kotlin Coroutines.
+- **Navigation:** `CargoLinkNavGraph` handles role-based screen routing and backstack navigation.
 
-## Backend Architecture (Django)
-- **Config:** Django settings, WSGI/ASGI, and URL routing.
-- **Apps/Users:** Custom `CargoLinkUser` model, DRF `FirebaseAuthentication` backend, serializers, and profile API views.
-- **Database:** PostgreSQL via `psycopg2`.
+### 2. Data & Repository Layer (`data/`)
+- **Repositories:** Abstract database operations and return `Resource<T>` results (`Success`, `Error`, `Loading`).
+- **Data Source (`FirestoreDataSource`):** Encapsulates Cloud Firestore CRUD operations, atomic transactions, batch writes, and real-time snapshot listeners.
+- **Data Models / DTOs:** Strongly-typed models annotated with `@DocumentId`, `@PropertyName`, and `@ServerTimestamp`.
+
+### 3. Security & Authorization (`firestore.rules`)
+- Authorization and privacy rules are strictly enforced at the Firestore database level via `firestore.rules`.
+- Ensures users can only access records they own or are authorized participants in (e.g. transport requests, conversations, notifications).

@@ -236,7 +236,7 @@ fun RegistrationScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = (authState as AuthState.Loading).message, 
+                        text = (authState as AuthState.Loading).message,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -281,40 +281,40 @@ fun RegistrationScreen(
                     onClick = {
                         var isValid = true
                         if (name.isBlank()) { nameError = "Full Name is required"; isValid = false }
-                        
-                        if (email.isBlank()) { 
+
+                        if (email.isBlank()) {
                             emailError = "Email is required"
-                            isValid = false 
+                            isValid = false
                         } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
                             emailError = "Enter a valid email address"
                             isValid = false
                         }
-                        
-                        val phoneRegex = Regex("^\\+254\\d{9}$")
-                        if (phone.isBlank()) { 
+
+                        val phoneRegex = Regex("^07\\d{8}$")
+                        if (phone.isBlank()) {
                             phoneError = "Phone number is required"
-                            isValid = false 
+                            isValid = false
                         } else if (!phone.trim().matches(phoneRegex)) {
-                            phoneError = "Enter valid format (e.g. +254712345678)"
+                            phoneError = "Enter valid format (e.g. 0712345678)"
                             isValid = false
                         }
 
-                        if (password.isBlank()) { 
+                        if (password.isBlank()) {
                             passwordError = "Password is required"
-                            isValid = false 
-                        } else if (password.length < 6) { 
+                            isValid = false
+                        } else if (password.length < 6) {
                             passwordError = "Password must be at least 6 characters"
-                            isValid = false 
+                            isValid = false
                         }
 
-                        if (confirmPassword != password) { 
+                        if (confirmPassword != password) {
                             confirmPasswordError = "Passwords do not match"
-                            isValid = false 
+                            isValid = false
                         }
 
-                        if (participationType.isBlank()) { 
+                        if (participationType.isBlank()) {
                             participationError = "Please select a participation role"
-                            isValid = false 
+                            isValid = false
                         }
 
                         if (participationType == "CARGO_OWNER" && ownerKind == "COMPANY" && companyName.isBlank()) {
